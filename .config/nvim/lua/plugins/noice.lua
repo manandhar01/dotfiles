@@ -43,14 +43,6 @@ return {
             },
         })
 
-        require("lualine").setup({
-            lualine_x = {
-                require("noice").api.statusline.mode.get,
-                cond = require("noice").api.statusline.mode.has,
-                color = { fg = "#ff9e64" },
-            },
-        })
-
         vim.keymap.set("n", "<leader>nd", "<cmd>NoiceDismiss<CR>", { desc = "Dismiss Noice Message" })
     end,
 }

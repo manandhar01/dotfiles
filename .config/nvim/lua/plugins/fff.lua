@@ -18,28 +18,28 @@ return {
     lazy = false,
     keys = {
         {
-            "ff", -- try it if you didn't it is a banger keybinding for a picker
+            "<leader>ff",
             function()
                 require("fff").find_in_git_root()
             end,
             desc = "FFFind files",
         },
         {
-            "fg",
+            "<leader>fg",
             function()
                 require("fff").live_grep()
             end,
             desc = "LiFFFe grep",
         },
         {
-            "fz",
+            "<leader>fz",
             function()
                 require("fff").live_grep({ grep = { modes = { "fuzzy", "plain" } } })
             end,
             desc = "Live fffuzy grep",
         },
         {
-            "fc",
+            "<leader>fc",
             function()
                 require("fff").live_grep({ query = vim.fn.expand("<cword>") })
             end,

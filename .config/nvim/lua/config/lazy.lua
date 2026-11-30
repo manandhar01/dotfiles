@@ -21,6 +21,9 @@ vim.opt.rtp:prepend(lazypath)
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
+-- Options must load before plugin specs, which read e.g. vim.g.have_nerd_font.
+require("config.options")
+
 -- Setup lazy.nvim
 local default_colorscheme = "gruvbox-material"
 
@@ -65,6 +68,5 @@ require("lazy").setup({
 
 vim.cmd.colorscheme(default_colorscheme)
 
-require("config.options")
 require("config.keymaps")
 require("config.autocmds")

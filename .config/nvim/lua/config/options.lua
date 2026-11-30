@@ -36,16 +36,24 @@ vim.g.vimtex_view_method = "zathura"
 -- vim.g.vimtex_format_enabled = 1
 vim.opt.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
 
-vim.api.nvim_set_hl(0, "NormalFloat", { bg = "none" })
-vim.api.nvim_set_hl(0, "FloatBorder", { bg = "none" })
+-- Re-apply highlight overrides whenever a colorscheme loads (including the
+-- initial one), since loading a colorscheme resets highlights.
+vim.api.nvim_create_autocmd("ColorScheme", {
+    group = vim.api.nvim_create_augroup("UserHighlights", { clear = true }),
+    callback = function()
+        vim.api.nvim_set_hl(0, "NormalFloat", { bg = "none" })
+        vim.api.nvim_set_hl(0, "FloatBorder", { bg = "none" })
 
-vim.api.nvim_set_hl(0, "Search", { bg = "#665c54", fg = "#cccccc", bold = true })
-vim.api.nvim_set_hl(0, "IncSearch", { bg = "#8ec07c", fg = "#000000", bold = true })
-vim.api.nvim_set_hl(0, "CursorLine", { bg = "#32302f" })
-vim.api.nvim_set_hl(0, "CursorColumn", { bg = "#3c3836" })
-vim.api.nvim_set_hl(0, "CursorLineNr", { bold = true })
-vim.api.nvim_set_hl(0, "Visual", { bg = "#213842", fg = "NONE" })
-vim.api.nvim_set_hl(0, "Cursor", { fg = "NONE", bg = "#83a598" })
+        vim.api.nvim_set_hl(0, "Search", { bg = "#665c54", fg = "#cccccc", bold = true })
+        vim.api.nvim_set_hl(0, "IncSearch", { bg = "#8ec07c", fg = "#000000", bold = true })
+        vim.api.nvim_set_hl(0, "CursorLine", { bg = "#32302f" })
+        vim.api.nvim_set_hl(0, "CursorColumn", { bg = "#3c3836" })
+        vim.api.nvim_set_hl(0, "CursorLineNr", { bold = true })
+        vim.api.nvim_set_hl(0, "Visual", { bg = "#213842", fg = "NONE" })
+        vim.api.nvim_set_hl(0, "Cursor", { fg = "NONE", bg = "#83a598" })
+    end,
+    desc = "Apply custom highlight overrides",
+})
 
 vim.diagnostic.config({
     virtual_text = false,
