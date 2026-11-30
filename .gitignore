@@ -1,1 +1,4 @@
 .env
+.DS_Store
+# machine-local shell config (secrets, work hosts); sourced by .zshrc if present
+.zshrc.local
