@@ -27,16 +27,6 @@ vim.api.nvim_create_autocmd({ "VimEnter" }, {
     end,
 })
 
-local diagnostic_float_group = vim.api.nvim_create_augroup("LspDiagnosticsFloat", { clear = true })
-
-vim.api.nvim_create_autocmd("CursorHold", {
-    group = diagnostic_float_group,
-    callback = function()
-        vim.diagnostic.open_float(nil, { focusable = false })
-    end,
-    desc = "Show diagnostic float on cursor hold",
-})
-
 -- organize typescript imports
 vim.api.nvim_create_autocmd("BufWritePre", {
     pattern = { "*.ts", "*.tsx", "*.js", "*.jsx" },

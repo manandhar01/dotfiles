@@ -16,7 +16,30 @@ return {
     -- No need to lazy-load with lazy.nvim.
     -- This plugin initializes itself lazily.
     lazy = false,
+    -- fff owns file finding and grep; Telescope handles every other picker.
+    -- <leader>s{f,g,w} kept as aliases for muscle memory.
     keys = {
+        {
+            "<leader>sf",
+            function()
+                require("fff").find_in_git_root()
+            end,
+            desc = "[S]earch [F]iles",
+        },
+        {
+            "<leader>sg",
+            function()
+                require("fff").live_grep()
+            end,
+            desc = "[S]earch by [G]rep",
+        },
+        {
+            "<leader>sw",
+            function()
+                require("fff").live_grep({ query = vim.fn.expand("<cword>") })
+            end,
+            desc = "[S]earch current [W]ord",
+        },
         {
             "<leader>ff",
             function()
