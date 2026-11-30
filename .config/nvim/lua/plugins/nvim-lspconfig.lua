@@ -4,12 +4,13 @@ return {
         { "mason-org/mason.nvim", config = true },
         "mason-org/mason-lspconfig.nvim",
         { "j-hui/fidget.nvim", opts = {} },
+        "saghen/blink.cmp",
     },
 
     config = function()
         -- Shared by every server (including those enabled by mason-lspconfig).
         vim.lsp.config("*", {
-            capabilities = require("cmp_nvim_lsp").default_capabilities(),
+            capabilities = require("blink.cmp").get_lsp_capabilities(),
         })
 
         vim.lsp.config("ts_ls", {

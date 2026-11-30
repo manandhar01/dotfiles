@@ -38,7 +38,6 @@ vim.keymap.set("n", "<leader>tw", "<Cmd>lua ToggleWrap()<CR>", d("Toggle text wr
 vim.keymap.set("n", "<leader>ic", "<Cmd>lua ToggleIgnoreCase()<CR>", d("Toggle ignorecase/smartcase"))
 
 vim.keymap.set("n", "<leader>w", ":wa<CR>", d("Save all buffers"))
-vim.keymap.set("n", "<leader>y", ':let @+ = @"<CR>', d("Copy last yank to system clipboard"))
 
 vim.keymap.set("n", "<Esc>", "<Cmd>noh<CR>", d("Clear search highlight"))
 
