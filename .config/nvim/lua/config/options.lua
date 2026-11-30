@@ -59,6 +59,8 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 
 vim.diagnostic.config({
     virtual_text = false,
+    -- show the cursor line's diagnostics as lines below it
+    virtual_lines = { current_line = true },
     signs = {
         text = {
             [vim.diagnostic.severity.ERROR] = "✘",
