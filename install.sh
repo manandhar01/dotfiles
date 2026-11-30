@@ -8,46 +8,77 @@ RESET=$'\033[0m'
 
 script_dir="$(realpath "$(dirname "$0")")"
 dry_run=false
+force=false
+
+# True if $1 is a symlink pointing into this repo.
+function is_repo_link() {
+    [ -L "$1" ] || return 1
+    case "$(readlink "$1")" in
+    "$script_dir"/*) return 0 ;;
+    *) return 1 ;;
+    esac
+}
+
+# Link one file. Already-correct links are reported as linked; anything else
+# in the way is left alone with a warning, or backed up first with --force.
+function link_one() {
+    local src="$1"
+    local dst="$2"
+
+    if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
+        printf "✔️ Linked: %s\n" "$dst"
+        return
+    fi
+
+    if [ -e "$dst" ] || [ -L "$dst" ]; then
+        if ! $force; then
+            printf "%s⚠️ Exists but is not a link to this repo (rerun with --force to back it up and link): %s%s\n" "$YELLOW" "$dst" "$RESET"
+            return
+        fi
+
+        local backup="$dst.bak"
+        if [ -e "$backup" ] || [ -L "$backup" ]; then
+            backup="$dst.bak.$(date +%Y%m%d%H%M%S)"
+        fi
+
+        if $dry_run; then
+            printf "%s🔍 [DRY RUN] Would back up %s -> %s, then symlink it%s\n" "$YELLOW" "$dst" "$backup" "$RESET"
+            return
+        fi
+
+        if mv "$dst" "$backup"; then
+            printf "%s📦 Backed up: %s -> %s%s\n" "$YELLOW" "$dst" "$backup" "$RESET"
+        else
+            printf "%s❌ Failed to back up: %s%s\n" "$RED" "$dst" "$RESET"
+            return
+        fi
+    fi
+
+    if $dry_run; then
+        printf "%s🔍 [DRY RUN] Would symlink: %s -> %s%s\n" "$YELLOW" "$dst" "$src" "$RESET"
+        return
+    fi
+
+    mkdir -p "$(dirname "$dst")"
+    if ln -s "$src" "$dst"; then
+        printf "%s✅ Installed: %s%s\n" "$GREEN" "$dst" "$RESET"
+    else
+        printf "%s❌ Failed to install: %s%s\n" "$RED" "$dst" "$RESET"
+    fi
+}
 
 function install_symlink_if_missing() {
     local src="$1"
     local dst="$2"
 
     if [ -f "$src" ]; then
-        mkdir -p "$(dirname "$dst")"
-        if [ ! -e "$dst" ]; then
-            if $dry_run; then
-                printf "%s🔍 [DRY RUN] Would symlink: %s -> %s%s\n" "$YELLOW" "$dst" "$src" "$RESET"
-            else
-                if ln -s "$src" "$dst"; then
-                    printf "%s✅ Installed: %s%s\n" "$GREEN" "$dst" "$RESET"
-                else
-                    printf "%s❌ Failed to install: %s%s\n" "$RED" "$dst" "$RESET"
-                fi
-            fi
-        else
-            printf "✔️ Exists: %s (skipped)\n" "$dst"
-        fi
+        link_one "$src" "$dst"
     elif [ -d "$src" ]; then
         find "$src" -type f | while read -r file; do
-            rel_path="${file#"$src"/}"
-            target="$dst/$rel_path"
-            mkdir -p "$(dirname "$target")"
-
-            if [ ! -e "$target" ]; then
-                if $dry_run; then
-                    printf "%s🔍 [DRY RUN] Would symlink: %s -> %s%s\n" "$YELLOW" "$target" "$file" "$RESET"
-                else
-                    if ln -s "$file" "$target"; then
-                        printf "%s✅ Installed: %s%s\n" "$GREEN" "$target" "$RESET"
-                    else
-                        printf "%s❌ Failed to install: %s%s\n" "$RED" "$target" "$RESET"
-                    fi
-                fi
-            else
-                printf "✔️ Exists: %s (skipped)\n" "$target"
-            fi
+            link_one "$file" "$dst/${file#"$src"/}"
         done
+        # Drop links left behind by files that were deleted from the repo.
+        cleanup "$src" "$dst"
     else
         printf "%s⚠️ Warning: %s does not exist or is not a regular file/directory%s\n" "$YELLOW" "$src" "$RESET" >&2
     fi
@@ -108,7 +139,7 @@ function cleanup() {
         return
     fi
 
-    if [ -L "$dst" ] && [ ! -e "$dst" ]; then
+    if is_repo_link "$dst" && [ ! -e "$dst" ]; then
         if $dry_run; then
             printf "%s🔍 [DRY RUN] Would remove broken symlink: %s%s\n" "$YELLOW" "$dst" "$RESET"
         else
@@ -122,7 +153,7 @@ function cleanup() {
 
     if [ -d "$dst" ]; then
         find "$dst" -type l | while IFS= read -r link; do
-            if [ ! -e "$link" ]; then
+            if is_repo_link "$link" && [ ! -e "$link" ]; then
                 if $dry_run; then
                     printf "%s🔍 [DRY RUN] Would remove broken symlink: %s%s\n" "$YELLOW" "$link" "$RESET"
                 else
@@ -208,6 +239,7 @@ function bash_it() {
 while [[ "$1" != "" ]]; do
     case "$1" in
     -d | --dry-run) dry_run=true ;;
+    -f | --force) force=true ;;
     esac
     shift
 done

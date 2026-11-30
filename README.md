@@ -26,6 +26,12 @@ The installer is interactive and supports:
 
 Use `./install.sh --dry-run` to preview changes.
 
+Re-running **Install** brings an existing machine up to date: it links files
+added to the repo and removes links to files that were deleted from it. A file
+that is in the way (not a link to this repo) is left alone with a warning; use
+`./install.sh --force` to move it to `<file>.bak` and link it instead.
+**Clean Up** only removes broken links that point into this repo.
+
 ## Layout
 
 | Path | Purpose |
