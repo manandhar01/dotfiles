@@ -7,7 +7,10 @@ return {
     },
 
     config = function()
-        local capabilities = require("cmp_nvim_lsp").default_capabilities()
+        -- Shared by every server (including those enabled by mason-lspconfig).
+        vim.lsp.config("*", {
+            capabilities = require("cmp_nvim_lsp").default_capabilities(),
+        })
 
         vim.lsp.config("ts_ls", {
             init_options = {
@@ -17,36 +20,10 @@ return {
                 },
             },
 
-            capabilities = capabilities,
-
             on_attach = function(client)
                 client.server_capabilities.documentFormattingProvider = false
                 client.server_capabilities.documentRangeFormattingProvider = false
             end,
-        })
-
-        vim.lsp.config("lua_ls", {
-            capabilities = capabilities,
-        })
-
-        vim.lsp.config("bashls", {
-            capabilities = capabilities,
-        })
-
-        vim.lsp.config("css_variables", {
-            capabilities = capabilities,
-        })
-
-        vim.lsp.config("cssls", {
-            capabilities = capabilities,
-        })
-
-        vim.lsp.config("texlab", {
-            capabilities = capabilities,
-        })
-
-        vim.lsp.config("gopls", {
-            capabilities = capabilities,
         })
 
         vim.api.nvim_create_autocmd("LspAttach", {
