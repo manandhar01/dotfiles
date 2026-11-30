@@ -37,11 +37,6 @@ vim.keymap.set("n", "<leader>y", ':let @+ = @"<CR>', d("Copy last yank to system
 
 vim.keymap.set("n", "<Esc>", "<Cmd>noh<CR>", d("Clear search highlight"))
 
-vim.keymap.set("n", "<C-h>", "<C-w>h", d("Go to left window"))
-vim.keymap.set("n", "<C-j>", "<C-w>j", d("Go to lower window"))
-vim.keymap.set("n", "<C-k>", "<C-w>k", d("Go to upper window"))
-vim.keymap.set("n", "<C-l>", "<C-w>l", d("Go to right window"))
-
 vim.keymap.set("n", "<C-a>", "<cmd>CodeCompanionActions<cr>", d("CodeCompanion actions"))
 vim.keymap.set("v", "<C-a>", "<cmd>CodeCompanionActions<cr>", d("CodeCompanion actions"))
 vim.keymap.set("n", "<leader>a", "<cmd>CodeCompanionChat Toggle<cr>", d("Toggle CodeCompanion chat"))
@@ -49,7 +44,7 @@ vim.keymap.set("v", "<leader>a", "<cmd>CodeCompanionChat Toggle<cr>", d("Toggle 
 vim.keymap.set("v", "ga", "<cmd>CodeCompanionChat Add<cr>", d("Add selection to CodeCompanion chat"))
 vim.cmd([[cab cc CodeCompanion]])
 
-vim.keymap.set("n", "<leader>ai", ":lua require('copilot.suggestion').toggle_auto_trigger()<cr>", d("Toggle Copilot auto-trigger"))
+vim.keymap.set("n", "<leader>tc", ":lua require('copilot.suggestion').toggle_auto_trigger()<cr>", d("Toggle Copilot auto-trigger"))
 
 vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 

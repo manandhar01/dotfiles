@@ -147,10 +147,9 @@ return {
         })
 
         vim.keymap.set("n", "<leader>e", ":NvimTreeToggle<CR>", { noremap = true, silent = true, desc = "Toggle file tree" })
-        vim.keymap.set("n", "<leader>r", ":NvimTreeRefresh<CR>", { noremap = true, silent = true, desc = "Refresh file tree" })
         vim.keymap.set(
             "n",
-            "<leader><leader>f",
+            "<leader>E",
             ":NvimTreeFindFile<CR>",
             { noremap = true, silent = true, desc = "Find current file in tree" }
         )

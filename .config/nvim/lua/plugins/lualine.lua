@@ -41,7 +41,21 @@ return {
                     },
                 },
                 lualine_c = { "filename" },
-                lualine_x = { "encoding", "fileformat", "filetype" },
+                lualine_x = {
+                    {
+                        -- noice shows macro recording ("recording @q") here
+                        function()
+                            return require("noice").api.statusline.mode.get()
+                        end,
+                        cond = function()
+                            return package.loaded["noice"] ~= nil and require("noice").api.statusline.mode.has()
+                        end,
+                        color = { fg = "#ff9e64" },
+                    },
+                    "encoding",
+                    "fileformat",
+                    "filetype",
+                },
                 lualine_y = { "progress" },
                 lualine_z = { "location" },
             },
