@@ -34,6 +34,8 @@ vim.g.vimtex_view_method = "zathura"
 -- vim.g.vimtex_view_general_viewer = "evince"
 -- vim.g.vimtex_view_general_options = "@pdf"
 -- vim.g.vimtex_format_enabled = 1
+-- Treesitter folds are enabled per buffer; open everything unfolded.
+vim.opt.foldlevel = 99
 vim.opt.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
 
 -- Re-apply highlight overrides whenever a colorscheme loads (including the

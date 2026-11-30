@@ -38,53 +38,52 @@ return {
         },
     },
     config = function(_, opts)
-        -- Install the configured parsers and start treesitter for their filetypes.
-        if opts.ensure_installed and #opts.ensure_installed > 0 then
-            require("nvim-treesitter").install(opts.ensure_installed)
+        local ts = require("nvim-treesitter")
 
-            for _, parser in ipairs(opts.ensure_installed) do
-                vim.treesitter.language.register(parser, parser)
+        -- Async; already-installed parsers are skipped.
+        ts.install(opts.ensure_installed)
 
-                vim.api.nvim_create_autocmd("FileType", {
-                    pattern = parser,
-                    callback = function(event)
-                        pcall(vim.treesitter.start, event.buf, parser)
-                    end,
-                })
+        local available = {}
+        for _, lang in ipairs(ts.get_available()) do
+            available[lang] = true
+        end
+
+        -- vimtex provides folds for tex (after/ftplugin/tex.lua).
+        local no_ts_folds = { tex = true }
+
+        local function attach(buf, lang, ft)
+            if not vim.api.nvim_buf_is_valid(buf) or not pcall(vim.treesitter.start, buf, lang) then
+                return
+            end
+            if no_ts_folds[ft] then
+                return
+            end
+            for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+                vim.wo[win][0].foldmethod = "expr"
+                vim.wo[win][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
             end
         end
 
-        -- Fallback: auto-install and start a parser for any other filetype opened.
-        vim.api.nvim_create_autocmd("BufReadPost", {
-            callback = function(event)
-                local bufnr = event.buf
-                local filetype = vim.api.nvim_get_option_value("filetype", { buf = bufnr })
-                if filetype == "" then
+        -- Start treesitter for any filetype with a known parser, installing the
+        -- parser in the background first if needed (never blocks the UI).
+        vim.api.nvim_create_autocmd("FileType", {
+            group = vim.api.nvim_create_augroup("UserTreesitter", { clear = true }),
+            callback = function(ev)
+                local lang = vim.treesitter.language.get_lang(ev.match)
+                if not lang or not available[lang] then
                     return
                 end
 
-                -- Already handled by the ensure_installed loop above.
-                if vim.tbl_contains(opts.ensure_installed, filetype) then
-                    return
-                end
-
-                local parser_name = vim.treesitter.language.get_lang(filetype)
-                if not parser_name then
-                    return
-                end
-
-                -- Only proceed if this is a parser nvim-treesitter knows how to install.
-                local parsers = require("nvim-treesitter.parsers")
-                if not parsers[parser_name] then
-                    return
-                end
-
-                if not pcall(vim.treesitter.get_parser, bufnr, parser_name) then
-                    require("nvim-treesitter").install({ parser_name }):wait(30000)
-                end
-
-                if pcall(vim.treesitter.get_parser, bufnr, parser_name) then
-                    pcall(vim.treesitter.start, bufnr, parser_name)
+                if vim.list_contains(ts.get_installed(), lang) then
+                    attach(ev.buf, lang, ev.match)
+                else
+                    ts.install({ lang }):await(function(err)
+                        if not err then
+                            vim.schedule(function()
+                                attach(ev.buf, lang, ev.match)
+                            end)
+                        end
+                    end)
                 end
             end,
         })
