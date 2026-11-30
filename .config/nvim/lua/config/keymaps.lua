@@ -44,7 +44,7 @@ vim.keymap.set("v", "<leader>a", "<cmd>CodeCompanionChat Toggle<cr>", d("Toggle 
 vim.keymap.set("v", "ga", "<cmd>CodeCompanionChat Add<cr>", d("Add selection to CodeCompanion chat"))
 vim.cmd([[cab cc CodeCompanion]])
 
-vim.keymap.set("n", "<leader>ai", ":lua require('copilot.suggestion').toggle_auto_trigger()<cr>", d("Toggle Copilot auto-trigger"))
+vim.keymap.set("n", "<leader>tc", ":lua require('copilot.suggestion').toggle_auto_trigger()<cr>", d("Toggle Copilot auto-trigger"))
 
 vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
